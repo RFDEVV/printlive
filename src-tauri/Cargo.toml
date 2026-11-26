@@ -16,14 +16,13 @@ tauri-plugin-shell = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["full"] }
-ffmpeg-next = "7"
-# For RTMP streaming
-rtmp = "0.1"
 # For hardware encoding detection
 sysinfo = "0.30"
 # For logging
 log = "0.4"
 env_logger = "0.11"
+# For HTTP requests
+reqwest = { version = "0.12", features = ["json"] }
 
 [features]
 default = ["custom-protocol"]
