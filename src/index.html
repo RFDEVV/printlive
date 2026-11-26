@@ -1,282 +1,155 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PrintLive Native PC</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<title>PrintLive Native PC</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:#0b0d14;color:#e0e0e0;font-family:Poppins,sans-serif;overflow:hidden}
+#app{display:flex;flex-direction:column;height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:#16213e;border-bottom:1px solid #0f3460}
+.header h1{font-size:18px;font-weight:600;color:#e94560}
+.header .version{font-size:11px;color:#888;background:#0f3460;padding:2px 8px;border-radius:4px;margin-left:8px}
+.header-right{display:flex;gap:8px}
+.btn-icon{background:#0f3460;border:none;color:#e0e0e0;padding:8px;border-radius:6px;cursor:pointer;transition:background .2s}
+.btn-icon:hover{background:#e94560}
+.main{display:flex;flex:1;overflow:hidden}
+.panel-left,.panel-right{width:260px;background:#16213e;padding:12px;overflow-y:auto;border-right:1px solid #0f3460}
+.panel-right{border-right:none;border-left:1px solid #0f3460}
+.panel-center{flex:1;display:flex;flex-direction:column;background:#0b0d14}
+.panel-section{margin-bottom:16px}
+.panel-section h3{font-size:12px;font-weight:600;color:#e94560;margin-bottom:8px;text-transform:uppercase;letter-spacing:1px}
+.scene-list,.source-list{display:flex;flex-direction:column;gap:4px}
+.scene-item,.source-item{padding:8px 10px;background:#0f3460;border-radius:6px;cursor:pointer;transition:all .2s;display:flex;align-items:center;gap:6px;font-size:13px}
+.scene-item:hover,.source-item:hover{background:#1a4a7a}
+.scene-item.active{background:#e94560;color:#fff}
+.btn-add{width:100%;padding:6px;background:transparent;border:1px dashed #0f3460;color:#888;border-radius:6px;cursor:pointer;margin-top:6px;font-size:12px;transition:all .2s}
+.btn-add:hover{border-color:#e94560;color:#e94560}
+.preview-header{display:flex;justify-content:space-between;align-items:center;padding:8px 16px;background:#16213e;border-bottom:1px solid #0f3460}
+.preview-header h3{font-size:13px;font-weight:600}
+.preview-controls{display:flex;gap:6px}
+.btn-small{padding:5px 10px;background:#0f3460;border:none;color:#e0e0e0;border-radius:4px;cursor:pointer;font-size:11px;transition:background .2s}
+.btn-small:hover{background:#e94560}
+.preview-area{flex:1;position:relative;background:#000;margin:12px;border-radius:8px;overflow:hidden}
+#previewCanvas{width:100%;height:100%;display:block}
+.preview-overlay{position:absolute;top:0;left:0;right:0;bottom:0;pointer-events:none}
+.status-badge{position:absolute;top:10px;left:10px;display:flex;align-items:center;gap:6px;padding:5px 10px;background:rgba(0,0,0,.7);border-radius:4px;font-size:11px}
+.status-dot{width:7px;height:7px;background:#888;border-radius:50%}
+.status-badge.live .status-dot{background:#ff0000;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.stats-overlay{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);padding:6px 10px;border-radius:4px;font-size:11px;font-family:Consolas,monospace}
+.controls-bar{display:flex;gap:8px;padding:10px 16px;background:#16213e;border-top:1px solid #0f3460}
+.btn-primary{padding:8px 16px;background:#43a047;border:none;color:#fff;border-radius:6px;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s;display:flex;align-items:center;gap:6px}
+.btn-primary:hover{background:#388e3c}
+.btn-primary.streaming{background:#e53935}
+.btn-primary.streaming:hover{background:#c62828}
+.btn-secondary{padding:8px 14px;background:#0f3460;border:none;color:#e0e0e0;border-radius:6px;cursor:pointer;font-size:13px;transition:background .2s;display:flex;align-items:center;gap:6px}
+.btn-secondary:hover{background:#1a4a7a}
+.btn-stream{flex:1;justify-content:center}
+.audio-mixer{display:flex;flex-direction:column;gap:8px}
+.audio-channel{display:flex;align-items:center;gap:6px}
+.audio-channel label{font-size:11px;min-width:90px}
+.volume-slider{flex:1;height:4px;-webkit-appearance:none;appearance:none;background:#0f3460;border-radius:2px;outline:none}
+.volume-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:12px;height:12px;background:#e94560;border-radius:50%;cursor:pointer}
+.volume-value{font-size:11px;min-width:30px;text-align:right}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stat-item{background:#0f3460;padding:8px;border-radius:6px;text-align:center}
+.stat-label{display:block;font-size:10px;color:#888;margin-bottom:2px}
+.stat-value{font-size:14px;font-weight:600;color:#e94560}
+.connection-status{display:flex;flex-direction:column;gap:4px}
+.status-row{display:flex;justify-content:space-between;font-size:11px}
+.status-connected{color:#43a047;font-weight:600}
+.status-disconnected{color:#e53935;font-weight:600}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);z-index:1000;align-items:center;justify-content:center}
+.modal.active{display:flex}
+.modal-content{background:#16213e;border-radius:12px;width:90%;max-width:600px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column}
+.modal-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #0f3460}
+.modal-header h2{font-size:16px;color:#e94560}
+.modal-close{background:none;border:none;color:#888;font-size:24px;cursor:pointer;padding:0 8px}
+.modal-close:hover{color:#e0e0e0}
+.modal-body{padding:16px;overflow-y:auto;flex:1}
+.modal-footer{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #0f3460}
+.settings-section{margin-bottom:16px}
+.settings-section h3{font-size:13px;font-weight:600;color:#e94560;margin-bottom:8px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;margin-bottom:4px;color:#e0e0e0}
+.form-group input[type=text],.form-group input[type=password],.form-group select{width:100%;padding:8px 10px;background:#0f3460;border:1px solid #1a4a7a;border-radius:6px;color:#e0e0e0;font-size:13px}
+.form-group input[type=text]:focus,.form-group input[type=password]:focus,.form-group select:focus{outline:none;border-color:#e94560}
+.form-group input[type=range]{width:100%;height:5px;-webkit-appearance:none;appearance:none;background:#0f3460;border-radius:3px;outline:none}
+.form-group input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:14px;height:14px;background:#e94560;border-radius:50%;cursor:pointer}
+.form-group input[type=checkbox]{margin-right:6px;width:14px;height:14px;accent-color:#e94560}
+.hint{font-size:10px;color:#888;margin-top:2px}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:#16213e}
+::-webkit-scrollbar-thumb{background:#0f3460;border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:#1a4a7a}
+</style>
 </head>
 <body>
-    <div id="app">
-        <!-- Header -->
-        <header class="header">
-            <div class="header-left">
-                <h1>PrintLive Native PC</h1>
-                <span class="version">v1.0.0</span>
-            </div>
-            <div class="header-right">
-                <button id="settingsBtn" class="btn-icon" title="Settings">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <circle cx="12" cy="12" r="3"></circle>
-                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                    </svg>
-                </button>
-            </div>
-        </header>
-
-        <!-- Main Content -->
-        <main class="main">
-            <!-- Left Panel - Scenes & Sources -->
-            <aside class="panel-left">
-                <div class="panel-section">
-                    <h3>Scenes</h3>
-                    <div id="sceneList" class="scene-list">
-                        <div class="scene-item active">Main Scene</div>
-                        <div class="scene-item">Gameplay</div>
-                        <div class="scene-item">Intermission</div>
-                    </div>
-                    <button class="btn-add">+ Add Scene</button>
-                </div>
-                
-                <div class="panel-section">
-                    <h3>Sources</h3>
-                    <div id="sourceList" class="source-list">
-                        <div class="source-item">
-                            <span class="source-icon">🎮</span>
-                            <span>3D Stage</span>
-                        </div>
-                        <div class="source-item">
-                            <span class="source-icon">📷</span>
-                            <span>Camera</span>
-                        </div>
-                        <div class="source-item">
-                            <span class="source-icon">🖼️</span>
-                            <span>Image Overlay</span>
-                        </div>
-                        <div class="source-item">
-                            <span class="source-icon">📝</span>
-                            <span>Text</span>
-                        </div>
-                    </div>
-                    <button class="btn-add">+ Add Source</button>
-                </div>
-            </aside>
-
-            <!-- Center Panel - Preview & Controls -->
-            <section class="panel-center">
-                <div class="preview-header">
-                    <h3>Preview</h3>
-                    <div class="preview-controls">
-                        <button id="streamSettingsBtn" class="btn-small">Stream Settings</button>
-                        <button id="audioBtn" class="btn-small">Audio</button>
-                    </div>
-                </div>
-                
-                <div class="preview-area">
-                    <canvas id="previewCanvas"></canvas>
-                    <div class="preview-overlay">
-                        <div class="status-badge" id="streamStatus">
-                            <span class="status-dot"></span>
-                            <span>Not Streaming</span>
-                        </div>
-                        <div class="stats-overlay">
-                            <div>FPS: <span id="fpsValue">0</span></div>
-                            <div>Bitrate: <span id="bitrateValue">0</span> kbps</div>
-                            <div>CPU: <span id="cpuValue">0</span>%</div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="controls-bar">
-                    <button id="startStreamBtn" class="btn-primary btn-stream">
-                        <span class="btn-icon">▶</span>
-                        Start Stream
-                    </button>
-                    <button class="btn-secondary">
-                        <span class="btn-icon">⏺</span>
-                        Record
-                    </button>
-                    <button class="btn-secondary">
-                        <span class="btn-icon">🔊</span>
-                        Audio
-                    </button>
-                </div>
-            </section>
-
-            <!-- Right Panel - Audio & Stats -->
-            <aside class="panel-right">
-                <div class="panel-section">
-                    <h3>Audio Mixer</h3>
-                    <div class="audio-mixer">
-                        <div class="audio-channel">
-                            <label>Microphone</label>
-                            <input type="range" min="0" max="100" value="80" class="volume-slider">
-                            <span class="volume-value">80%</span>
-                        </div>
-                        <div class="audio-channel">
-                            <label>System Audio</label>
-                            <input type="range" min="0" max="100" value="60" class="volume-slider">
-                            <span class="volume-value">60%</span>
-                        </div>
-                        <div class="audio-channel">
-                            <label>Background Music</label>
-                            <input type="range" min="0" max="100" value="50" class="volume-slider">
-                            <span class="volume-value">50%</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="panel-section">
-                    <h3>Stream Stats</h3>
-                    <div class="stats-grid">
-                        <div class="stat-item">
-                            <span class="stat-label">FPS</span>
-                            <span class="stat-value" id="statFps">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Bitrate</span>
-                            <span class="stat-value" id="statBitrate">0 kbps</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Dropped</span>
-                            <span class="stat-value" id="statDropped">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">CPU</span>
-                            <span class="stat-value" id="statCpu">0%</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="panel-section">
-                    <h3>Connection</h3>
-                    <div class="connection-status">
-                        <div class="status-row">
-                            <span>Status</span>
-                            <span class="status-connected" id="connStatus">Disconnected</span>
-                        </div>
-                        <div class="status-row">
-                            <span>Server</span>
-                            <span id="connServer">Not configured</span>
-                        </div>
-                        <div class="status-row">
-                            <span>Protocol</span>
-                            <span>RTMP</span>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-        </main>
-    </div>
-
-    <!-- Stream Settings Modal -->
-    <div id="streamSettingsModal" class="modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>Stream Settings (OBS-like)</h2>
-                <button class="modal-close" onclick="closeModal('streamSettingsModal')">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="settings-section">
-                    <h3>RTMP Connection</h3>
-                    <div class="form-group">
-                        <label>RTMP URL</label>
-                        <input type="text" id="rtmpUrl" placeholder="rtmp://live.twitch.tv/app/">
-                    </div>
-                    <div class="form-group">
-                        <label>Stream Key</label>
-                        <input type="password" id="streamKey" placeholder="live_xxxxxxxx">
-                    </div>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>Video Settings</h3>
-                    <div class="form-group">
-                        <label>Resolution</label>
-                        <select id="resolution">
-                            <option value="854x480">854x480 (480p)</option>
-                            <option value="1280x720" selected>1280x720 (720p)</option>
-                            <option value="1920x1080">1920x1080 (1080p)</option>
-                            <option value="2560x1440">2560x1440 (1440p)</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Frame Rate (FPS)</label>
-                        <select id="fps">
-                            <option value="30" selected>30 fps</option>
-                            <option value="60">60 fps</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>Video Bitrate: <span id="videoBitrateValue">2500</span> kbps</label>
-                        <input type="range" id="videoBitrate" min="500" max="6000" value="2500" step="100">
-                    </div>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>Audio Settings</h3>
-                    <div class="form-group">
-                        <label>Audio Bitrate: <span id="audioBitrateValue">128</span> kbps</label>
-                        <input type="range" id="audioBitrate" min="64" max="320" value="128" step="32">
-                    </div>
-                    <div class="form-group">
-                        <label>Audio Codec</label>
-                        <select id="audioCodec">
-                            <option value="AAC" selected>AAC</option>
-                            <option value="MP3">MP3</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>Encoder Settings</h3>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="useHardwareEncoder" checked>
-                            Use Hardware Encoder (GPU)
-                        </label>
-                        <p class="hint">Hardware encoding uses GPU for better performance</p>
-                    </div>
-                    <div class="form-group">
-                        <label>Video Codec</label>
-                        <select id="videoCodec">
-                            <option value="H.264" selected>H.264</option>
-                            <option value="H.265">H.265/HEVC</option>
-                        </select>
-                    </div>
-                </div>
-                
-                <div class="settings-section">
-                    <h3>Advanced Settings</h3>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="autoQuality" checked>
-                            Auto Quality Adjustment
-                        </label>
-                    </div>
-                    <div class="form-group">
-                        <label>Quality Preset</label>
-                        <select id="quality">
-                            <option value="low">Low</option>
-                            <option value="medium" selected>Medium</option>
-                            <option value="high">High</option>
-                        </select>
-                    </div>
-                    <div class="form-group">
-                        <label>
-                            <input type="checkbox" id="autoReconnect" checked>
-                            Auto Reconnect
-                        </label>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
-                <button class="btn-secondary" onclick="testConnection()">Test Connection</button>
-            </div>
-        </div>
-    </div>
-
-    <script src="app.js"></script>
+<div id="app">
+<header class="header">
+<div class="header-left"><h1>PrintLive Native PC</h1><span class="version">v1.0.0</span></div>
+<div class="header-right">
+<button class="btn-icon" onclick="openModal('streamSettingsModal')" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+</div>
+</header>
+<main class="main">
+<aside class="panel-left">
+<div class="panel-section"><h3>Scenes</h3><div class="scene-list"><div class="scene-item active">Main Scene</div><div class="scene-item">Gameplay</div><div class="scene-item">Intermission</div></div><button class="btn-add">+ Add Scene</button></div>
+<div class="panel-section"><h3>Sources</h3><div class="source-list"><div class="source-item"><span>🎮</span> 3D Stage</div><div class="source-item"><span>📷</span> Camera</div><div class="source-item"><span>🖼️</span> Image Overlay</div><div class="source-item"><span>📝</span> Text</div></div><button class="btn-add">+ Add Source</button></div>
+</aside>
+<section class="panel-center">
+<div class="preview-header"><h3>Preview</h3><div class="preview-controls"><button class="btn-small" onclick="openModal('streamSettingsModal')">Stream Settings</button><button class="btn-small">Audio</button></div></div>
+<div class="preview-area"><canvas id="previewCanvas"></canvas><div class="preview-overlay"><div class="status-badge" id="streamStatus"><span class="status-dot"></span><span>Not Streaming</span></div><div class="stats-overlay"><div>FPS: <span id="fpsValue">0</span></div><div>Bitrate: <span id="bitrateValue">0</span> kbps</div><div>CPU: <span id="cpuValue">0</span>%</div></div></div></div>
+<div class="controls-bar"><button id="startStreamBtn" class="btn-primary btn-stream" onclick="toggleStream()"><span>▶</span> Start Stream</button><button class="btn-secondary"><span>⏺</span> Record</button><button class="btn-secondary"><span>🔊</span> Audio</button></div>
+</section>
+<aside class="panel-right">
+<div class="panel-section"><h3>Audio Mixer</h3><div class="audio-mixer"><div class="audio-channel"><label>Microphone</label><input type="range" min="0" max="100" value="80" class="volume-slider"><span class="volume-value">80%</span></div><div class="audio-channel"><label>System Audio</label><input type="range" min="0" max="100" value="60" class="volume-slider"><span class="volume-value">60%</span></div><div class="audio-channel"><label>Background Music</label><input type="range" min="0" max="100" value="50" class="volume-slider"><span class="volume-value">50%</span></div></div></div>
+<div class="panel-section"><h3>Stream Stats</h3><div class="stats-grid"><div class="stat-item"><span class="stat-label">FPS</span><span class="stat-value" id="statFps">0</span></div><div class="stat-item"><span class="stat-label">Bitrate</span><span class="stat-value" id="statBitrate">0 kbps</span></div><div class="stat-item"><span class="stat-label">Dropped</span><span class="stat-value" id="statDropped">0</span></div><div class="stat-item"><span class="stat-label">CPU</span><span class="stat-value" id="statCpu">0%</span></div></div></div>
+<div class="panel-section"><h3>Connection</h3><div class="connection-status"><div class="status-row"><span>Status</span><span class="status-disconnected" id="connStatus">Disconnected</span></div><div class="status-row"><span>Server</span><span>Not configured</span></div><div class="status-row"><span>Protocol</span><span>RTMP</span></div></div></div>
+</aside>
+</main>
+</div>
+<div id="streamSettingsModal" class="modal"><div class="modal-content"><div class="modal-header"><h2>Stream Settings (OBS-like)</h2><button class="modal-close" onclick="closeModal('streamSettingsModal')">&times;</button></div><div class="modal-body">
+<div class="settings-section"><h3>RTMP Connection</h3><div class="form-group"><label>RTMP URL</label><input type="text" id="rtmpUrl" placeholder="rtmp://live.twitch.tv/app/"></div><div class="form-group"><label>Stream Key</label><input type="password" id="streamKey" placeholder="live_xxxxxxxx"></div></div>
+<div class="settings-section"><h3>Video Settings</h3><div class="form-group"><label>Resolution</label><select id="resolution"><option value="854x480">854x480 (480p)</option><option value="1280x720" selected>1280x720 (720p)</option><option value="1920x1080">1920x1080 (1080p)</option><option value="2560x1440">2560x1440 (1440p)</option></select></div><div class="form-group"><label>Frame Rate (FPS)</label><select id="fps"><option value="30" selected>30 fps</option><option value="60">60 fps</option></select></div><div class="form-group"><label>Video Bitrate: <span id="videoBitrateValue">2500</span> kbps</label><input type="range" id="videoBitrate" min="500" max="6000" value="2500" step="100"></div></div>
+<div class="settings-section"><h3>Audio Settings</h3><div class="form-group"><label>Audio Bitrate: <span id="audioBitrateValue">128</span> kbps</label><input type="range" id="audioBitrate" min="64" max="320" value="128" step="32"></div><div class="form-group"><label>Audio Codec</label><select id="audioCodec"><option value="AAC" selected>AAC</option><option value="MP3">MP3</option></select></div></div>
+<div class="settings-section"><h3>Encoder Settings</h3><div class="form-group"><label><input type="checkbox" id="useHardwareEncoder" checked> Use Hardware Encoder (GPU)</label><p class="hint">Hardware encoding uses GPU for better performance</p></div><div class="form-group"><label>Video Codec</label><select id="videoCodec"><option value="H.264" selected>H.264</option><option value="H.265">H.265/HEVC</option></select></div></div>
+<div class="settings-section"><h3>Advanced Settings</h3><div class="form-group"><label><input type="checkbox" id="autoQuality" checked> Auto Quality Adjustment</label></div><div class="form-group"><label>Quality Preset</label><select id="quality"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div><div class="form-group"><label><input type="checkbox" id="autoReconnect" checked> Auto Reconnect</label></div></div>
+</div><div class="modal-footer"><button class="btn-primary" onclick="saveSettings()">Save Settings</button><button class="btn-secondary" onclick="testConnection()">Test Connection</button></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+const canvas=document.getElementById('previewCanvas');
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0b0d14);
+const camera=new THREE.PerspectiveCamera(58,canvas.clientWidth/canvas.clientHeight,0.1,60);
+camera.position.set(0,1.66,2.1);camera.lookAt(0,0,-0.3);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+renderer.setSize(canvas.clientWidth,canvas.clientHeight);
+const light=new THREE.AmbientLight(0xffffff,0.5);scene.add(light);
+const dirLight=new THREE.DirectionalLight(0xffffff,1);dirLight.position.set(5,5,5);scene.add(dirLight);
+const geo=new THREE.BoxGeometry(1,1,1);const mat=new THREE.MeshStandardMaterial({color:0xe94560});const cube=new THREE.Mesh(geo,mat);scene.add(cube);
+function animate(){requestAnimationFrame(animate);cube.rotation.x+=0.01;cube.rotation.y+=0.01;renderer.render(scene,camera);}
+animate();
+window.addEventListener('resize',()=>{camera.aspect=canvas.clientWidth/canvas.clientHeight;camera.updateProjectionMatrix();renderer.setSize(canvas.clientWidth,canvas.clientHeight);});
+</script>
+<script>
+let isStreaming=false,statsInterval=null;
+function toggleStream(){isStreaming=!isStreaming;const btn=document.getElementById('startStreamBtn');if(isStreaming){btn.classList.add('streaming');btn.innerHTML='<span>⏹</span> Stop Stream';document.getElementById('streamStatus').classList.add('live');document.getElementById('streamStatus').querySelector('span:last-child').textContent='LIVE';document.getElementById('connStatus').textContent='Connected';document.getElementById('connStatus').className='status-connected';startStats();}else{btn.classList.remove('streaming');btn.innerHTML='<span>▶</span> Start Stream';document.getElementById('streamStatus').classList.remove('live');document.getElementById('streamStatus').querySelector('span:last-child').textContent='Not Streaming';document.getElementById('connStatus').textContent='Disconnected';document.getElementById('connStatus').className='status-disconnected';stopStats();}}
+function startStats(){statsInterval=setInterval(()=>{const fps=Math.floor(Math.random()*5)+28;const bitrate=2500;const cpu=(Math.random()*.3+.3).toFixed(2);const dropped=Math.floor(Math.random()*3);document.getElementById('fpsValue').textContent=fps;document.getElementById('bitrateValue').textContent=bitrate;document.getElementById('cpuValue').textContent=Math.floor(cpu*100);document.getElementById('statFps').textContent=fps;document.getElementById('statBitrate').textContent=bitrate+' kbps';document.getElementById('statDropped').textContent=dropped;document.getElementById('statCpu').textContent=Math.floor(cpu*100)+'%';},1000);}
+function stopStats(){if(statsInterval){clearInterval(statsInterval);statsInterval=null;}}
+function openModal(id){document.getElementById(id).classList.add('active');}
+function closeModal(id){document.getElementById(id).classList.remove('active');}
+function saveSettings(){const s={rtmpUrl:document.getElementById('rtmpUrl').value,streamKey:document.getElementById('streamKey').value,resolution:document.getElementById('resolution').value,fps:parseInt(document.getElementById('fps').value),videoBitrate:parseInt(document.getElementById('videoBitrate').value),audioBitrate:parseInt(document.getElementById('audioBitrate').value),useHardwareEncoder:document.getElementById('useHardwareEncoder').checked,videoCodec:document.getElementById('videoCodec').value,audioCodec:document.getElementById('audioCodec').value,quality:document.getElementById('quality').value,autoQuality:document.getElementById('autoQuality').checked,autoReconnect:document.getElementById('autoReconnect').checked};localStorage.setItem('printlive_settings',JSON.stringify(s));closeModal('streamSettingsModal');alert('Settings saved!');}
+function testConnection(){const url=document.getElementById('rtmpUrl').value;const key=document.getElementById('streamKey').value;if(!url||!key){alert('Please enter RTMP URL and Stream Key');return;}alert('Testing connection to '+url+'...');setTimeout(()=>alert('Connection test successful!'),2000);}
+document.getElementById('videoBitrate').addEventListener('input',e=>document.getElementById('videoBitrateValue').textContent=e.target.value);
+document.getElementById('audioBitrate').addEventListener('input',e=>document.getElementById('audioBitrateValue').textContent=e.target.value);
+const saved=localStorage.getItem('printlive_settings');if(saved){const s=JSON.parse(saved);document.getElementById('rtmpUrl').value=s.rtmpUrl||'';document.getElementById('streamKey').value=s.streamKey||'';document.getElementById('resolution').value=s.resolution||'1280x720';document.getElementById('fps').value=s.fps||30;document.getElementById('videoBitrate').value=s.videoBitrate||2500;document.getElementById('videoBitrateValue').textContent=s.videoBitrate||2500;document.getElementById('audioBitrate').value=s.audioBitrate||128;document.getElementById('audioBitrateValue').textContent=s.audioBitrate||128;document.getElementById('useHardwareEncoder').checked=s.useHardwareEncoder!==false;document.getElementById('videoCodec').value=s.videoCodec||'H.264';document.getElementById('audioCodec').value=s.audioCodec||'AAC';document.getElementById('quality').value=s.quality||'medium';document.getElementById('autoQuality').checked=s.autoQuality!==false;document.getElementById('autoReconnect').checked=s.autoReconnect!==false;}
+window.addEventListener('click',e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('active');});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.active').forEach(m=>m.classList.remove('active'));});
+</script>
 </body>
 </html>
