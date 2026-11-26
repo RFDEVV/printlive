@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrintLive Native PC</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1>PrintLive Native PC</h1>
+                <span class="version">v1.0.0</span>
+            </div>
+            <div class="header-right">
+                <button id="settingsBtn" class="btn-icon" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Left Panel - Scenes & Sources -->
+            <aside class="panel-left">
+                <div class="panel-section">
+                    <h3>Scenes</h3>
+                    <div id="sceneList" class="scene-list">
+                        <div class="scene-item active">Main Scene</div>
+                        <div class="scene-item">Gameplay</div>
+                        <div class="scene-item">Intermission</div>
+                    </div>
+                    <button class="btn-add">+ Add Scene</button>
+                </div>
+                
+                <div class="panel-section">
+                    <h3>Sources</h3>
+                    <div id="sourceList" class="source-list">
+                        <div class="source-item">
+                            <span class="source-icon">🎮</span>
+                            <span>3D Stage</span>
+                        </div>
+                        <div class="source-item">
+                            <span class="source-icon">📷</span>
+                            <span>Camera</span>
+                        </div>
+                        <div class="source-item">
+                            <span class="source-icon">🖼️</span>
+                            <span>Image Overlay</span>
+                        </div>
+                        <div class="source-item">
+                            <span class="source-icon">📝</span>
+                            <span>Text</span>
+                        </div>
+                    </div>
+                    <button class="btn-add">+ Add Source</button>
+                </div>
+            </aside>
+
+            <!-- Center Panel - Preview & Controls -->
+            <section class="panel-center">
+                <div class="preview-header">
+                    <h3>Preview</h3>
+                    <div class="preview-controls">
+                        <button id="streamSettingsBtn" class="btn-small">Stream Settings</button>
+                        <button id="audioBtn" class="btn-small">Audio</button>
+                    </div>
+                </div>
+                
+                <div class="preview-area">
+                    <canvas id="previewCanvas"></canvas>
+                    <div class="preview-overlay">
+                        <div class="status-badge" id="streamStatus">
+                            <span class="status-dot"></span>
+                            <span>Not Streaming</span>
+                        </div>
+                        <div class="stats-overlay">
+                            <div>FPS: <span id="fpsValue">0</span></div>
+                            <div>Bitrate: <span id="bitrateValue">0</span> kbps</div>
+                            <div>CPU: <span id="cpuValue">0</span>%</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="controls-bar">
+                    <button id="startStreamBtn" class="btn-primary btn-stream">
+                        <span class="btn-icon">▶</span>
+                        Start Stream
+                    </button>
+                    <button class="btn-secondary">
+                        <span class="btn-icon">⏺</span>
+                        Record
+                    </button>
+                    <button class="btn-secondary">
+                        <span class="btn-icon">🔊</span>
+                        Audio
+                    </button>
+                </div>
+            </section>
+
+            <!-- Right Panel - Audio & Stats -->
+            <aside class="panel-right">
+                <div class="panel-section">
+                    <h3>Audio Mixer</h3>
+                    <div class="audio-mixer">
+                        <div class="audio-channel">
+                            <label>Microphone</label>
+                            <input type="range" min="0" max="100" value="80" class="volume-slider">
+                            <span class="volume-value">80%</span>
+                        </div>
+                        <div class="audio-channel">
+                            <label>System Audio</label>
+                            <input type="range" min="0" max="100" value="60" class="volume-slider">
+                            <span class="volume-value">60%</span>
+                        </div>
+                        <div class="audio-channel">
+                            <label>Background Music</label>
+                            <input type="range" min="0" max="100" value="50" class="volume-slider">
+                            <span class="volume-value">50%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel-section">
+                    <h3>Stream Stats</h3>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <span class="stat-label">FPS</span>
+                            <span class="stat-value" id="statFps">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Bitrate</span>
+                            <span class="stat-value" id="statBitrate">0 kbps</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Dropped</span>
+                            <span class="stat-value" id="statDropped">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">CPU</span>
+                            <span class="stat-value" id="statCpu">0%</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="panel-section">
+                    <h3>Connection</h3>
+                    <div class="connection-status">
+                        <div class="status-row">
+                            <span>Status</span>
+                            <span class="status-connected" id="connStatus">Disconnected</span>
+                        </div>
+                        <div class="status-row">
+                            <span>Server</span>
+                            <span id="connServer">Not configured</span>
+                        </div>
+                        <div class="status-row">
+                            <span>Protocol</span>
+                            <span>RTMP</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <!-- Stream Settings Modal -->
+    <div id="streamSettingsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Stream Settings (OBS-like)</h2>
+                <button class="modal-close" onclick="closeModal('streamSettingsModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>RTMP Connection</h3>
+                    <div class="form-group">
+                        <label>RTMP URL</label>
+                        <input type="text" id="rtmpUrl" placeholder="rtmp://live.twitch.tv/app/">
+                    </div>
+                    <div class="form-group">
+                        <label>Stream Key</label>
+                        <input type="password" id="streamKey" placeholder="live_xxxxxxxx">
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>Video Settings</h3>
+                    <div class="form-group">
+                        <label>Resolution</label>
+                        <select id="resolution">
+                            <option value="854x480">854x480 (480p)</option>
+                            <option value="1280x720" selected>1280x720 (720p)</option>
+                            <option value="1920x1080">1920x1080 (1080p)</option>
+                            <option value="2560x1440">2560x1440 (1440p)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Frame Rate (FPS)</label>
+                        <select id="fps">
+                            <option value="30" selected>30 fps</option>
+                            <option value="60">60 fps</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Video Bitrate: <span id="videoBitrateValue">2500</span> kbps</label>
+                        <input type="range" id="videoBitrate" min="500" max="6000" value="2500" step="100">
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>Audio Settings</h3>
+                    <div class="form-group">
+                        <label>Audio Bitrate: <span id="audioBitrateValue">128</span> kbps</label>
+                        <input type="range" id="audioBitrate" min="64" max="320" value="128" step="32">
+                    </div>
+                    <div class="form-group">
+                        <label>Audio Codec</label>
+                        <select id="audioCodec">
+                            <option value="AAC" selected>AAC</option>
+                            <option value="MP3">MP3</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>Encoder Settings</h3>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="useHardwareEncoder" checked>
+                            Use Hardware Encoder (GPU)
+                        </label>
+                        <p class="hint">Hardware encoding uses GPU for better performance</p>
+                    </div>
+                    <div class="form-group">
+                        <label>Video Codec</label>
+                        <select id="videoCodec">
+                            <option value="H.264" selected>H.264</option>
+                            <option value="H.265">H.265/HEVC</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="settings-section">
+                    <h3>Advanced Settings</h3>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="autoQuality" checked>
+                            Auto Quality Adjustment
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label>Quality Preset</label>
+                        <select id="quality">
+                            <option value="low">Low</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="high">High</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="autoReconnect" checked>
+                            Auto Reconnect
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="saveSettings()">Save Settings</button>
+                <button class="btn-secondary" onclick="testConnection()">Test Connection</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
