@@ -1,4 +1,3 @@
-use std::process::Command;
 use log::info;
 
 pub fn start_encoding(width: i32, height: i32, bitrate: i32, fps: i32, use_hardware: bool) -> Result<(), String> {
