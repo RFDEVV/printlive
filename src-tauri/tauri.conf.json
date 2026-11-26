@@ -35,7 +35,7 @@
     "resources": [],
     "externalBin": [],
     "copyright": "RFPROJECT",
-    "category": "AudioVideo",
+    "category": "Video",
     "shortDescription": "High-performance TikTok LIVE streaming application",
     "longDescription": "PrintLive Native PC - Native Windows streaming application with OpenGL rendering, hardware encoding, and RTMP streaming"
   }
